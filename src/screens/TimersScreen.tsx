@@ -4,6 +4,7 @@ import {
   Edit3,
   Trash2,
   FileJson,
+  Filter,
   Repeat,
   Clock,
 } from 'lucide-react';
@@ -256,6 +257,7 @@ export const TimersScreen: React.FC<TimersScreenProps> = ({
   onOpenImportExport,
 }) => {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [isTagFilterOpen, setIsTagFilterOpen] = useState(false);
 
   const filteredTimers = useMemo(() => {
     if (selectedTags.length === 0) return timers;
@@ -295,6 +297,29 @@ export const TimersScreen: React.FC<TimersScreenProps> = ({
             <FileJson size={15} strokeWidth={1.6} />
             <span>JSON</span>
           </button>
+          {allTags.length > 0 && (
+            <button
+              type="button"
+              className={`btn-ghost small filter-toggle-btn ${
+                isTagFilterOpen ? 'is-open' : ''
+              } ${selectedTags.length > 0 ? 'has-active-filters' : ''}`}
+              onClick={() => setIsTagFilterOpen((prev) => !prev)}
+              aria-expanded={isTagFilterOpen}
+              aria-controls="timers-tag-filter-bar"
+              title={isTagFilterOpen ? 'Hide tag filters' : 'Show tag filters'}
+            >
+              <Filter size={15} strokeWidth={1.6} />
+              <span>Filter</span>
+              {selectedTags.length > 0 && (
+                <span
+                  className="filter-count-badge"
+                  aria-label={`${selectedTags.length} active tag filters`}
+                >
+                  {selectedTags.length}
+                </span>
+              )}
+            </button>
+          )}
           <button
             type="button"
             className="btn-solid small"
@@ -306,13 +331,16 @@ export const TimersScreen: React.FC<TimersScreenProps> = ({
         </div>
       </div>
 
-      <TagFilterBar
-        allTags={allTags}
-        selectedTags={selectedTags}
-        totalCount={timers.length}
-        onToggleTag={handleToggleTagFilter}
-        onClearTags={() => setSelectedTags([])}
-      />
+      {isTagFilterOpen && (
+        <TagFilterBar
+          id="timers-tag-filter-bar"
+          allTags={allTags}
+          selectedTags={selectedTags}
+          totalCount={timers.length}
+          onToggleTag={handleToggleTagFilter}
+          onClearTags={() => setSelectedTags([])}
+        />
+      )}
 
       {filteredTimers.length === 0 ? (
         <div className="empty-state small">

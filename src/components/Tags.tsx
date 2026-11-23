@@ -110,6 +110,7 @@ export const TagList: React.FC<TagListProps> = ({
 };
 
 export interface TagFilterBarProps {
+  id?: string;
   allTags: string[];
   selectedTags: string[];
   totalCount: number;
@@ -122,6 +123,7 @@ export interface TagFilterBarProps {
  * Filter bar for selecting one or more tags across saved timers.
  */
 export const TagFilterBar: React.FC<TagFilterBarProps> = ({
+  id,
   allTags,
   selectedTags,
   totalCount,
@@ -133,6 +135,7 @@ export const TagFilterBar: React.FC<TagFilterBarProps> = ({
 
   return (
     <div
+      id={id}
       className={`tags-filter-bar ${className}`.trim()}
       aria-label="Filter timers by tag"
     >

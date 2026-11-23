@@ -522,11 +522,35 @@ textarea {
 }
 
 .sidebar-actions {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
   width: 100%;
+}
+
+.sidebar-actions .btn-ghost {
+  flex-shrink: 0;
+}
+
+.sidebar-actions .btn-solid {
+  flex: 1;
+}
+
+.filter-toggle-btn.is-open,
+.filter-toggle-btn.has-active-filters {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background-color: color-mix(in oklab, var(--accent-primary) 12%, var(--bg-primary));
+}
+
+.filter-count-badge {
+  font-size: 0.68rem;
+  line-height: 1;
+  padding: 0.14rem 0.38rem;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--accent-primary) 22%, transparent);
+  color: var(--accent-primary);
+  font-weight: 500;
 }
 
 .presets-list {
@@ -1724,7 +1748,7 @@ textarea {
   flex-shrink: 0;
 }
 
-/* TimerInfo Component ("L3 | R4 | W20 | BR 10(60)") */
+/* TimerInfo Component ("L3 | R4 | W20 | BR 10 (60) | 07:30") */
 .timer-info {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1741,7 +1765,8 @@ textarea {
 }
 
 .timer-info-laps,
-.timer-info-rounds {
+.timer-info-rounds,
+.timer-info-total {
   color: var(--text-primary);
   font-weight: 500;
 }
@@ -1825,11 +1850,10 @@ textarea {
 
   .tags-filter-bar {
     width: 100%;
-    padding: 0.5rem 0.75rem;
+    padding: 0.55rem 0.75rem;
     border-bottom: 1px solid var(--border-subtle);
     margin: 0;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   /* Flatten all grids and lists to full-width edge-to-edge stacks */
@@ -1969,11 +1993,6 @@ html[data-handedness="left"] .top-bar {
 }
 
 /* Left-handed primary buttons: Action bar in Timers screen */
-[data-handedness="left"] .sidebar-actions,
-html[data-handedness="left"] .sidebar-actions {
-  grid-template-columns: 2fr 1fr;
-}
-
 [data-handedness="left"] .sidebar-actions .btn-solid,
 html[data-handedness="left"] .sidebar-actions .btn-solid {
   order: -1;

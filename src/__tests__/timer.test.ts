@@ -482,7 +482,7 @@ describe('Screen Routing, Mobile Hamburger Overlay & Workout Screen Lock', () =>
 });
 
 describe('Reusable UI Components: Card, Heading, Tags, and TimerInfo', () => {
-  it('formats workout and simple timers in "L3 | R4 | W20 | BR 10 (60)" format', () => {
+  it('formats workout and simple timers in "L3 | R4 | W20 | BR 10 (60) | 07:30" format', () => {
     const workout: WorkoutTimerConfig = {
       id: 'w-info',
       name: 'HIIT',
@@ -494,14 +494,31 @@ describe('Reusable UI Components: Card, Heading, Tags, and TimerInfo', () => {
       longBreakSec: 60,
       createdAt: 1000,
     };
-    expect(formatTimerInfoString(workout)).toBe('L3 | R4 | W20 | BR 10 (60)');
+    expect(formatTimerInfoString(workout)).toBe('L3 | R4 | W20 | BR 10 (60) | 07:30');
+
+    const workoutWithPrep: WorkoutTimerConfig = {
+      ...workout,
+      prepSec: 15,
+    };
+    expect(formatTimerInfoString(workoutWithPrep)).toBe(
+      'L3 | R4 | W20 | BR 10 (60) | 07:45'
+    );
+
+    const simple: SimpleTimerConfig = {
+      id: 's-info',
+      name: 'Stretch',
+      kind: 'simple',
+      durationSec: 90,
+      createdAt: 1000,
+    };
+    expect(formatTimerInfoString(simple)).toBe('L1 | R1 | W90 | BR 0 (0) | 01:30');
 
     const container = document.createElement('div');
     const root = ReactDOM.createRoot(container);
     act(() => {
       root.render(React.createElement(TimerInfo, { timer: workout }));
     });
-    expect(container.textContent).toBe('L3 | R4 | W20 | BR 10 (60)');
+    expect(container.textContent).toBe('L3 | R4 | W20 | BR 10 (60) | 07:30');
 
     act(() => {
       root.unmount();
