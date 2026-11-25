@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   Hand,
+  ArrowLeftRight,
   Volume2,
   VolumeX,
   Download,
@@ -45,6 +46,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     onUpdateSettings({
       ...settings,
       handedness,
+    });
+  };
+
+  const handleToggleSwitchMenuSide = () => {
+    onUpdateSettings({
+      ...settings,
+      switchMenuSide: !settings.switchMenuSide,
     });
   };
 
@@ -159,7 +167,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               )}
             </div>
             <p className="handedness-desc">
-              Primary buttons are aligned to the right side; header hamburger menu is on the top right.
+              Primary buttons are aligned to the right side; header menu is on the top{' '}
+              {settings.switchMenuSide ? 'left' : 'right'}.
             </p>
           </Card>
 
@@ -189,9 +198,31 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               )}
             </div>
             <p className="handedness-desc">
-              Primary buttons are aligned to the left side; header hamburger menu moves to the top left.
+              Primary buttons are aligned to the left side; header menu is on the top{' '}
+              {settings.switchMenuSide ? 'right' : 'left'}.
             </p>
           </Card>
+        </div>
+
+        <div className="settings-toggle-row">
+          <div className="settings-toggle-info">
+            <span className="toggle-label">Switch menu side</span>
+            <span className="toggle-sublabel">
+              {settings.switchMenuSide
+                ? 'Menu is placed on the opposite side from primary buttons'
+                : 'Menu stays on the same side as primary buttons'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`btn-ghost small ${settings.switchMenuSide ? 'active-toggle' : ''}`}
+            onClick={handleToggleSwitchMenuSide}
+            aria-pressed={settings.switchMenuSide}
+            aria-label="Toggle switch menu side"
+          >
+            <ArrowLeftRight size={15} strokeWidth={1.8} />
+            <span>{settings.switchMenuSide ? 'On' : 'Off'}</span>
+          </button>
         </div>
       </div>
 

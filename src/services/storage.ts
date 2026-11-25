@@ -461,6 +461,7 @@ export function saveAudioMuted(muted: boolean): void {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   handedness: 'right',
+  switchMenuSide: true,
   soundMuted: false,
 };
 
@@ -484,6 +485,10 @@ export function loadAppSettings(): AppSettings {
       parsed.handedness === 'left' || parsed.handedness === 'right'
         ? parsed.handedness
         : 'right';
+    const switchMenuSide =
+      typeof parsed.switchMenuSide === 'boolean'
+        ? parsed.switchMenuSide
+        : DEFAULT_SETTINGS.switchMenuSide;
     const soundMuted =
       typeof parsed.soundMuted === 'boolean'
         ? parsed.soundMuted
@@ -491,6 +496,7 @@ export function loadAppSettings(): AppSettings {
 
     return {
       handedness,
+      switchMenuSide,
       soundMuted,
     };
   } catch {
@@ -504,6 +510,10 @@ export function loadAppSettings(): AppSettings {
 export function saveAppSettings(settings: AppSettings): void {
   const cleanSettings: AppSettings = {
     handedness: settings.handedness === 'left' ? 'left' : 'right',
+    switchMenuSide:
+      typeof settings.switchMenuSide === 'boolean'
+        ? settings.switchMenuSide
+        : DEFAULT_SETTINGS.switchMenuSide,
     soundMuted: Boolean(settings.soundMuted),
   };
   safeSetItem(KEYS.SETTINGS, JSON.stringify(cleanSettings));
@@ -685,6 +695,10 @@ export function parseFullBackupJson(jsonText: string): AppBackupPayload {
     const s = root.settings as Record<string, unknown>;
     settings = {
       handedness: s.handedness === 'left' ? 'left' : 'right',
+      switchMenuSide:
+        typeof s.switchMenuSide === 'boolean'
+          ? s.switchMenuSide
+          : DEFAULT_SETTINGS.switchMenuSide,
       soundMuted: Boolean(s.soundMuted),
     };
   }

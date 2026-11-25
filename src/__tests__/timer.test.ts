@@ -586,194 +586,223 @@ describe('Settings, Handedness & Full Backup', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-handedness');
+    document.documentElement.removeAttribute('data-switch-menu-side');
     window.location.hash = '';
   });
 
-  it('loads default settings with right-handed orientation and unmuted sound', () => {
-    const settings = loadAppSettings();
-    expect(settings).toEqual(DEFAULT_SETTINGS);
-    expect(settings.handedness).toBe('right');
-    expect(settings.soundMuted).toBe(false);
-  });
+    it('loads default settings with right-handed orientation, switchMenuSide enabled, and unmuted sound', () => {
+      const settings = loadAppSettings();
+      expect(settings).toEqual(DEFAULT_SETTINGS);
+      expect(settings.handedness).toBe('right');
+      expect(settings.switchMenuSide).toBe(true);
+      expect(settings.soundMuted).toBe(false);
+    });
 
-  it('saves and loads left-handed and muted settings from localStorage', () => {
-    const updated: AppSettings = {
-      handedness: 'left',
-      soundMuted: true,
-    };
-    saveAppSettings(updated);
+      it('saves and loads left-handed, switchMenuSide, and muted settings from localStorage', () => {
+        const updated: AppSettings = {
+          handedness: 'left',
+          switchMenuSide: false,
+          soundMuted: true,
+        };
+        saveAppSettings(updated);
 
-    const reloaded = loadAppSettings();
-    expect(reloaded.handedness).toBe('left');
-    expect(reloaded.soundMuted).toBe(true);
-  });
+        const reloaded = loadAppSettings();
+        expect(reloaded.handedness).toBe('left');
+        expect(reloaded.switchMenuSide).toBe(false);
+        expect(reloaded.soundMuted).toBe(true);
+      });
 
-  it('generates full backup payload containing all application state', () => {
-    const customTimer: SimpleTimerConfig = {
-      id: 'custom-t1',
-      name: 'Custom Test Timer',
-      kind: 'simple',
-      durationSec: 45,
-      createdAt: Date.now(),
-    };
-    saveTimers([customTimer]);
-    saveAppSettings({ handedness: 'left', soundMuted: true });
-
-    const payload = generateFullBackupPayload();
-    expect(payload.version).toBe(1);
-    expect(payload.timers).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'custom-t1' })]));
-    expect(payload.settings.handedness).toBe('left');
-    expect(payload.settings.soundMuted).toBe(true);
-    expect(Array.isArray(payload.customPalettes)).toBe(true);
-    expect(Array.isArray(payload.history)).toBe(true);
-  });
-
-  it('parses and restores full backup JSON correctly into storage', () => {
-    const backupData: AppBackupPayload = {
-      version: 1,
-      backupAt: '2026-11-02T22:00:00.000Z',
-      timers: [
-        {
-          id: 'restored-1',
-          name: 'Restored Timer',
+      it('generates full backup payload containing all application state', () => {
+        const customTimer: SimpleTimerConfig = {
+          id: 'custom-t1',
+          name: 'Custom Test Timer',
           kind: 'simple',
-          durationSec: 90,
-          createdAt: 12345,
-        },
-      ],
-      customPalettes: [
-        {
-          id: 'custom-pal-1',
-          name: 'Midnight Teal',
-          isCustom: true,
-          bgPrimary: '#001122',
-          bgSurface: '#052233',
-          textPrimary: '#ffffff',
-          textMuted: '#8899aa',
-          accentPrimary: '#00ffcc',
-          accentBreak: '#33ddaa',
-          accentWarn: '#ffaa00',
-        },
-      ],
-      history: [
-        {
-          id: 'hist-1',
-          timerId: 'restored-1',
-          timerName: 'Restored Timer',
-          kind: 'simple',
-          completedAt: 123456,
-          totalElapsedSec: 90,
-          lapsCompleted: 1,
-          totalLaps: 1,
-          completedFully: true,
-        },
-      ],
-      settings: {
-        handedness: 'left',
-        soundMuted: true,
-      },
-    };
+          durationSec: 45,
+          createdAt: Date.now(),
+        };
+        saveTimers([customTimer]);
+        saveAppSettings({ handedness: 'left', switchMenuSide: false, soundMuted: true });
 
-    const jsonText = JSON.stringify(backupData);
-    const parsed = parseFullBackupJson(jsonText);
-    expect(parsed.timers).toHaveLength(1);
-    expect(parsed.timers[0].name).toBe('Restored Timer');
-    expect(parsed.settings.handedness).toBe('left');
+        const payload = generateFullBackupPayload();
+        expect(payload.version).toBe(1);
+        expect(payload.timers).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'custom-t1' })]));
+        expect(payload.settings.handedness).toBe('left');
+        expect(payload.settings.switchMenuSide).toBe(false);
+        expect(payload.settings.soundMuted).toBe(true);
+        expect(Array.isArray(payload.customPalettes)).toBe(true);
+        expect(Array.isArray(payload.history)).toBe(true);
+      });
 
-    restoreFullBackup(parsed);
-
-    const timers = loadTimers();
-    expect(timers.some((t) => t.id === 'restored-1')).toBe(true);
-
-    const reloadedSettings = loadAppSettings();
-    expect(reloadedSettings.handedness).toBe('left');
-    expect(reloadedSettings.soundMuted).toBe(true);
-  });
-
-  it('parses settings route from hash correctly', () => {
-    expect(parseScreenFromHash('#/settings')).toBe('settings');
-    expect(parseScreenFromHash('#settings')).toBe('settings');
-  });
-
-  it('renders SettingsScreen with handedness options, sound toggle, and backup button', () => {
-    const container = document.createElement('div');
-    const root = ReactDOM.createRoot(container);
-
-    let updatedSettings: AppSettings | null = null;
-    let backupTriggered = false;
-
-    act(() => {
-      root.render(
-        React.createElement(SettingsScreen, {
-          settings: { handedness: 'right', soundMuted: false },
-          onUpdateSettings: (s) => {
-            updatedSettings = s;
+      it('parses and restores full backup JSON correctly into storage', () => {
+        const backupData: AppBackupPayload = {
+          version: 1,
+          backupAt: '2026-11-02T22:00:00.000Z',
+          timers: [
+            {
+              id: 'restored-1',
+              name: 'Restored Timer',
+              kind: 'simple',
+              durationSec: 90,
+              createdAt: 12345,
+            },
+          ],
+          customPalettes: [
+            {
+              id: 'custom-pal-1',
+              name: 'Midnight Teal',
+              isCustom: true,
+              bgPrimary: '#001122',
+              bgSurface: '#052233',
+              textPrimary: '#ffffff',
+              textMuted: '#8899aa',
+              accentPrimary: '#00ffcc',
+              accentBreak: '#33ddaa',
+              accentWarn: '#ffaa00',
+            },
+          ],
+          history: [
+            {
+              id: 'hist-1',
+              timerId: 'restored-1',
+              timerName: 'Restored Timer',
+              kind: 'simple',
+              completedAt: 123456,
+              totalElapsedSec: 90,
+              lapsCompleted: 1,
+              totalLaps: 1,
+              completedFully: true,
+            },
+          ],
+          settings: {
+            handedness: 'left',
+            switchMenuSide: false,
+            soundMuted: true,
           },
-          timersCount: 4,
-          historyCount: 2,
-          palettesCount: 1,
-          onBackup: () => {
-            backupTriggered = true;
-          },
-          onRestoreBackup: () => { },
-        })
-      );
-    });
+        };
+
+        const jsonText = JSON.stringify(backupData);
+        const parsed = parseFullBackupJson(jsonText);
+        expect(parsed.timers).toHaveLength(1);
+        expect(parsed.timers[0].name).toBe('Restored Timer');
+        expect(parsed.settings.handedness).toBe('left');
+        expect(parsed.settings.switchMenuSide).toBe(false);
+
+        restoreFullBackup(parsed);
+
+        const timers = loadTimers();
+        expect(timers.some((t) => t.id === 'restored-1')).toBe(true);
+
+        const reloadedSettings = loadAppSettings();
+        expect(reloadedSettings.handedness).toBe('left');
+        expect(reloadedSettings.switchMenuSide).toBe(false);
+        expect(reloadedSettings.soundMuted).toBe(true);
+      });
+
+      it('parses settings route from hash correctly', () => {
+        expect(parseScreenFromHash('#/settings')).toBe('settings');
+        expect(parseScreenFromHash('#settings')).toBe('settings');
+      });
+
+      it('renders SettingsScreen with handedness options, sound toggle, and backup button', () => {
+        const container = document.createElement('div');
+        const root = ReactDOM.createRoot(container);
+
+        let updatedSettings: AppSettings | null = null;
+        let backupTriggered = false;
+
+        act(() => {
+          root.render(
+            React.createElement(SettingsScreen, {
+              settings: { handedness: 'right', switchMenuSide: true, soundMuted: false },
+              onUpdateSettings: (s) => {
+                updatedSettings = s;
+              },
+              timersCount: 4,
+              historyCount: 2,
+              palettesCount: 1,
+              onBackup: () => {
+                backupTriggered = true;
+              },
+              onRestoreBackup: () => { },
+            })
+          );
+        });
 
 
-    // Check handedness cards
-    const cards = container.querySelectorAll('.handedness-card');
-    expect(cards).toHaveLength(2);
-    expect(cards[0].classList.contains('selected')).toBe(true);
+        // Check handedness cards
+        const cards = container.querySelectorAll('.handedness-card');
+        expect(cards).toHaveLength(2);
+        expect(cards[0].classList.contains('selected')).toBe(true);
 
-    // Click left-handed card
-    act(() => {
-      cards[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-    expect(updatedSettings).toEqual({ handedness: 'left', soundMuted: false });
+        // Click left-handed card
+        act(() => {
+          cards[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        });
+        expect(updatedSettings).toEqual({
+          handedness: 'left',
+          switchMenuSide: true,
+          soundMuted: false,
+        });
 
-    // Click backup button
-    const backupBtn = container.querySelector('.backup-btn') as HTMLButtonElement;
-    expect(backupBtn).not.toBeNull();
-    act(() => {
-      backupBtn.click();
-    });
-    expect(backupTriggered).toBe(true);
+        // Toggle switch menu side
+        const switchMenuBtn = container.querySelector(
+          'button[aria-label="Toggle switch menu side"]'
+        ) as HTMLButtonElement;
+        expect(switchMenuBtn).not.toBeNull();
+        expect(switchMenuBtn.getAttribute('aria-pressed')).toBe('true');
+        act(() => {
+          switchMenuBtn.click();
+        });
+        expect(updatedSettings).toEqual({
+          handedness: 'right',
+          switchMenuSide: false,
+          soundMuted: false,
+        });
 
-    act(() => {
-      root.unmount();
-    });
-  });
+        // Click backup button
+        const backupBtn = container.querySelector('.backup-btn') as HTMLButtonElement;
+        expect(backupBtn).not.toBeNull();
+        act(() => {
+          backupBtn.click();
+        });
+        expect(backupTriggered).toBe(true);
 
-  it('renders App with Settings navigation and applies handedness data attribute', () => {
-    saveAppSettings({ handedness: 'left', soundMuted: false });
-    window.location.hash = '#/settings';
+        act(() => {
+          root.unmount();
+        });
+      });
 
-    const container = document.createElement('div');
-    const root = ReactDOM.createRoot(container);
+        it('renders App with Settings navigation and applies handedness and switchMenuSide data attributes', () => {
+          saveAppSettings({ handedness: 'left', switchMenuSide: true, soundMuted: false });
+          window.location.hash = '#/settings';
 
-    act(() => {
-      root.render(React.createElement(App));
-    });
+          const container = document.createElement('div');
+          const root = ReactDOM.createRoot(container);
 
-    // Check app-shell has data-handedness="left"
-    const appShell = container.querySelector('.app-shell');
-    expect(appShell?.getAttribute('data-handedness')).toBe('left');
-    expect(document.documentElement.getAttribute('data-handedness')).toBe('left');
+          act(() => {
+            root.render(React.createElement(App));
+          });
 
-    // Check desktop navigation has Settings tab
-    const navTabs = container.querySelectorAll('.desktop-nav .nav-tab');
-    const tabTexts = Array.from(navTabs).map((t) => t.textContent);
-    expect(tabTexts.some((txt) => txt?.includes('Settings'))).toBe(true);
+          // Check app-shell has data-handedness="left" and data-switch-menu-side="true"
+          const appShell = container.querySelector('.app-shell');
+          expect(appShell?.getAttribute('data-handedness')).toBe('left');
+          expect(appShell?.getAttribute('data-switch-menu-side')).toBe('true');
+          expect(document.documentElement.getAttribute('data-handedness')).toBe('left');
+          expect(document.documentElement.getAttribute('data-switch-menu-side')).toBe('true');
 
-    // Check settings screen is rendered
-    expect(container.querySelector('.settings-screen-panel')).not.toBeNull();
+          // Check desktop navigation has Settings tab
+          const navTabs = container.querySelectorAll('.desktop-nav .nav-tab');
+          const tabTexts = Array.from(navTabs).map((t) => t.textContent);
+          expect(tabTexts.some((txt) => txt?.includes('Settings'))).toBe(true);
 
-    act(() => {
-      root.unmount();
-    });
-  });
-});
+          // Check settings screen is rendered
+          expect(container.querySelector('.settings-screen-panel')).not.toBeNull();
+
+          act(() => {
+            root.unmount();
+          });
+        });
+      });
 
 
 

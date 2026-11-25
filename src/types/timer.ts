@@ -95,6 +95,7 @@ export type Handedness = 'right' | 'left';
 
 export interface AppSettings {
   handedness: Handedness;
+  switchMenuSide: boolean;
   soundMuted: boolean;
 }
 

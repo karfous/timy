@@ -179,6 +179,7 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
         accumulatedSecRef.current += delta;
       }
       lastResumeTimestampRef.current = null;
+      setElapsedSec(accumulatedSecRef.current);
       setIsRunning(false);
     } else {
       lastResumeTimestampRef.current = performance.now();
@@ -198,10 +199,8 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
     snapshot.isLastFiveSeconds
   );
 
-  const totalProgressPercent = Math.max(
-    0,
-    Math.min(100, snapshot.totalProgress * 100)
-  );
+  const totalProgressRatio = Math.max(0, Math.min(1, snapshot.totalProgress));
+  const totalProgressPercent = totalProgressRatio * 100;
 
   const totalElapsedFormatted = formatMMSS(Math.floor(snapshot.totalElapsedSec));
   const totalRemainingFormatted = formatMMSS(snapshot.totalRemainingSec);
@@ -258,6 +257,11 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
                 )}. Tap digits to start`
           }
         >
+          {!isRunning && (
+            <span className="workout-tap-hint" aria-hidden="true">
+              Tap to start
+            </span>
+          )}
           <span className="workout-digits-value">
             {formatMMSS(snapshot.phaseRemainingCeilSec)}
           </span>
@@ -270,7 +274,6 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
         >
           <div className="workout-rotated-times">
             <span className="workout-total-elapsed">{totalElapsedFormatted}</span>
-            <span className="workout-total-sep">/</span>
             <span className="workout-total-left">-{totalRemainingFormatted}</span>
           </div>
 
@@ -283,7 +286,7 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
           >
             <div
               className="workout-progress-fill"
-              style={{ height: `${totalProgressPercent}%` }}
+              style={{ transform: `scaleY(${totalProgressRatio})` }}
             />
           </div>
         </div>
