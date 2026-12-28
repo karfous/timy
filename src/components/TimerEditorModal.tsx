@@ -2,10 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Minus, Plus, Check, Timer, Repeat } from 'lucide-react';
 import { TimerDefinition, TimerKind } from '../types/timer';
 import { CircularTimeInput } from './CircularTimeInput';
-import {
-  formatHumanDuration,
-  getTotalTimerDurationSec,
-} from '../utils/timerEngine';
+import { formatHumanDuration } from '../utils/timerEngine';
 import { normalizeTags } from '../services/storage';
 import { Card } from './Card';
 import { Heading } from './Heading';
@@ -151,8 +148,6 @@ export const TimerEditorModal: React.FC<TimerEditorModalProps> = ({
     const finalTags = normalizeTags([...tags, ...pendingPieces]);
     onSave(buildDraftTimer(finalTags));
   };
-
-  const totalPreviewSec = getTotalTimerDurationSec(buildDraftTimer(tags));
 
   return (
     <Card
@@ -382,19 +377,8 @@ export const TimerEditorModal: React.FC<TimerEditorModalProps> = ({
           </div>
         )}
 
-        {/* Summary Footer */}
+        {/* Actions Footer */}
         <div className="editor-footer">
-          <div className="total-summary">
-            <span className="summary-caption">
-              {kind === 'workout'
-                ? `Total Duration (${laps} ${laps === 1 ? 'lap' : 'laps'} × ${rounds} ${rounds === 1 ? 'round' : 'rounds'})`
-                : 'Total Duration'}
-            </span>
-            <strong className="summary-value">
-              {formatHumanDuration(totalPreviewSec)}
-            </strong>
-          </div>
-
           <div className="modal-actions">
             <button
               type="button"

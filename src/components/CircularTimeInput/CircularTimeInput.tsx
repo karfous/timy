@@ -1,7 +1,8 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { Card } from './Card';
+import React, { useRef, useState } from 'react';
+import { Card } from '../Card';
+import styles from './CircularTimeInput.module.css';
 
-interface CircularTimeInputProps {
+export interface CircularTimeInputProps {
   label: string;
   valueSec: number;
   onChange: (newTotalSec: number) => void;
@@ -22,22 +23,14 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggingRing, setDraggingRing] = useState<ActiveRing>(null);
-  const [rawSecText, setRawSecText] = useState<string>(String(valueSec));
-  const [isEditingRaw, setIsEditingRaw] = useState(false);
 
   const minutes = Math.min(maxMinutes, Math.floor(valueSec / 60));
   const seconds = valueSec % 60;
 
-  useEffect(() => {
-    if (!isEditingRaw) {
-      setRawSecText(String(valueSec));
-    }
-  }, [valueSec, isEditingRaw]);
-
-  const size = 216;
+  const size = 300;
   const center = size / 2;
-  const outerRadius = 86; // Minutes ring
-  const innerRadius = 58; // Seconds ring
+  const outerRadius = 130; // Minutes ring
+  const innerRadius = 95; // Seconds ring
   const splitRadius = (outerRadius + innerRadius) / 2; // 72
 
   const outerCircumference = 2 * Math.PI * outerRadius;
@@ -139,60 +132,31 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
     }
   };
 
-  const handleRawSecondsCommit = () => {
-    setIsEditingRaw(false);
-    const cleaned = rawSecText.trim();
-    if (!cleaned) {
-      setRawSecText(String(valueSec));
-      return;
-    }
-    // Support either "MM:SS" or plain total seconds e.g. "90"
-    if (cleaned.includes(':')) {
-      const [mStr, sStr] = cleaned.split(':');
-      const m = parseInt(mStr || '0', 10) || 0;
-      const s = parseInt(sStr || '0', 10) || 0;
-      const total = Math.max(minSec, m * 60 + s);
-      onChange(total);
-      setRawSecText(String(total));
-    } else {
-      const parsed = parseInt(cleaned, 10);
-      if (!Number.isNaN(parsed)) {
-        const clamped = Math.max(minSec, Math.min(maxMinutes * 60 + 59, parsed));
-        onChange(clamped);
-        setRawSecText(String(clamped));
-      } else {
-        setRawSecText(String(valueSec));
-      }
-    }
-  };
+  const accentStyle = {
+    '--cti-accent': accentColorVar,
+  } as React.CSSProperties;
 
   return (
-    <Card variant="control" className="circular-input-card">
-      <div className="circular-input-header">
-        <span className="circular-input-label">{label}</span>
-        <div className="ring-legend">
-          <span className="legend-item">
-            <span
-              className="legend-dot"
-              style={{ backgroundColor: accentColorVar }}
-            />
-            Outer: Min
+    <Card variant="control" className={styles.card} style={accentStyle}>
+      <div className={styles.header}>
+        <span className={styles.label}>{label}</span>
+        <div className={styles.legend}>
+          <span className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotOuter}`} />
+            Minutes
           </span>
-          <span className="legend-item">
-            <span
-              className="legend-dot"
-              style={{ backgroundColor: 'var(--accent-break)' }}
-            />
-            Inner: Sec
+          <span className={styles.legendItem}>
+            <span className={`${styles.legendDot} ${styles.legendDotInner}`} />
+            Seconds
           </span>
         </div>
       </div>
 
-      <div className="circular-dial-wrapper">
+      <div className={styles.dialWrapper}>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${size} ${size}`}
-          className="concentric-dial-svg"
+          className={styles.dialSvg}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -215,9 +179,7 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
                 y1={center + r1 * Math.sin(angle)}
                 x2={center + r2 * Math.cos(angle)}
                 y2={center + r2 * Math.sin(angle)}
-                stroke="var(--border-subtle)"
-                strokeWidth="1.2"
-                strokeLinecap="round"
+                className={styles.tickMark}
               />
             );
           })}
@@ -227,31 +189,21 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
             cx={center}
             cy={center}
             r={outerRadius}
-            fill="none"
-            stroke="var(--ring-track)"
-            strokeWidth="4"
+            className={styles.ringTrack}
           />
           <circle
             cx={center}
             cy={center}
             r={outerRadius}
-            fill="none"
-            stroke={accentColorVar}
-            strokeWidth="4"
-            strokeLinecap="round"
             strokeDasharray={outerCircumference}
             strokeDashoffset={outerDashOffset}
             transform={`rotate(-90 ${center} ${center})`}
-            className="dial-progress-ring"
+            className={`${styles.progressRing} ${styles.progressRingOuter}`}
           />
           <circle
             cx={outerThumbX}
             cy={outerThumbY}
-            r={draggingRing === 'minutes' ? 8 : 6.5}
-            fill="var(--bg-surface)"
-            stroke={accentColorVar}
-            strokeWidth="2.5"
-            className="dial-thumb"
+            className={`${styles.thumb} ${styles.thumbOuter} ${draggingRing === 'minutes' ? styles.thumbDragging : ''}`}
           />
 
           {/* INNER RING: SECONDS */}
@@ -259,38 +211,28 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
             cx={center}
             cy={center}
             r={innerRadius}
-            fill="none"
-            stroke="var(--ring-track)"
-            strokeWidth="4"
+            className={styles.ringTrack}
           />
           <circle
             cx={center}
             cy={center}
             r={innerRadius}
-            fill="none"
-            stroke="var(--accent-break)"
-            strokeWidth="4"
-            strokeLinecap="round"
             strokeDasharray={innerCircumference}
             strokeDashoffset={innerDashOffset}
             transform={`rotate(-90 ${center} ${center})`}
-            className="dial-progress-ring"
+            className={`${styles.progressRing} ${styles.progressRingInner}`}
           />
           <circle
             cx={innerThumbX}
             cy={innerThumbY}
-            r={draggingRing === 'seconds' ? 7.5 : 6}
-            fill="var(--bg-surface)"
-            stroke="var(--accent-break)"
-            strokeWidth="2.5"
-            className="dial-thumb"
+            className={`${styles.thumb} ${styles.thumbInner} ${draggingRing === 'seconds' ? styles.thumbDragging : ''}`}
           />
         </svg>
 
         {/* Center Direct Numeric Inputs (MM:SS) */}
-        <div className="dial-center-inputs">
-          <div className="mm-ss-inputs">
-            <label className="time-segment-label" title="Minutes">
+        <div className={styles.centerInputs}>
+          <div className={styles.mmSsInputs}>
+            <label className={styles.timeSegmentLabel} title="Minutes">
               <input
                 type="number"
                 min={0}
@@ -298,12 +240,11 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
                 value={String(minutes).padStart(2, '0')}
                 onChange={handleMinutesInput}
                 aria-label={`${label} minutes`}
-                className="dial-number-input"
+                className={styles.numberInput}
               />
-              <span className="unit-tag">m</span>
             </label>
-            <span className="time-colon">:</span>
-            <label className="time-segment-label" title="Seconds">
+            <span className={styles.timeColon}>:</span>
+            <label className={styles.timeSegmentLabel} title="Seconds">
               <input
                 type="number"
                 min={0}
@@ -311,32 +252,11 @@ export const CircularTimeInput: React.FC<CircularTimeInputProps> = ({
                 value={String(seconds).padStart(2, '0')}
                 onChange={handleSecondsInput}
                 aria-label={`${label} seconds`}
-                className="dial-number-input"
+                className={styles.numberInput}
               />
-              <span className="unit-tag">s</span>
             </label>
           </div>
         </div>
-      </div>
-
-      {/* Direct Text Input Bar for typing total seconds or MM:SS */}
-      <div className="direct-text-row">
-        <span className="direct-text-hint">Type seconds or MM:SS</span>
-        <input
-          type="text"
-          inputMode="text"
-          className="direct-seconds-input"
-          value={rawSecText}
-          aria-label={`${label} direct text input`}
-          onFocus={() => setIsEditingRaw(true)}
-          onChange={(e) => setRawSecText(e.target.value)}
-          onBlur={handleRawSecondsCommit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.currentTarget.blur();
-            }
-          }}
-        />
       </div>
     </Card>
   );

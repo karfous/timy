@@ -1,0 +1,197 @@
+/* Dedicated CSS Module for CircularTimeInput */
+
+.card {
+  --cti-accent: var(--accent-primary, #38bdf8);
+  background-color: var(--bg-primary, #0b0d10);
+  border: 1px solid var(--border-subtle, rgba(243, 245, 248, 0.11));
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.label {
+  font-weight: 500;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.68rem;
+  color: var(--text-muted, #7c8594);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.legendDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.legendDotOuter {
+  background-color: var(--cti-accent);
+}
+
+.legendDotInner {
+  background-color: var(--accent-break, #34d399);
+}
+
+.dialWrapper {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialSvg {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.dialSvg:active {
+  cursor: grabbing;
+}
+
+.tickMark {
+  stroke: var(--border-subtle, rgba(243, 245, 248, 0.11));
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--ring-track, rgba(243, 245, 248, 0.09));
+  stroke-width: 10;
+}
+
+.progressRing {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.progressRingOuter {
+  stroke: var(--cti-accent);
+}
+
+.progressRingInner {
+  stroke: var(--accent-break, #34d399);
+}
+
+.thumb {
+  fill: var(--bg-surface, #13171d);
+  stroke-width: 2.5;
+  transition: r 0.12s ease;
+}
+
+.thumbOuter {
+  r: 10px;
+  stroke: var(--cti-accent);
+}
+
+.thumbOuter.thumbDragging {
+  r: 10px;
+}
+
+.thumbInner {
+  r: 10px;
+  stroke: var(--accent-break, #34d399);
+}
+
+.thumbInner.thumbDragging {
+  r: 10px;
+}
+
+.centerInputs {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.mmSsInputs {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+}
+
+.timeSegmentLabel {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.numberInput {
+  width: 2.3rem;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle, rgba(243, 245, 248, 0.11));
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  padding: 0.05rem 0;
+  outline: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.numberInput:focus {
+  border-bottom-color: var(--accent-primary, #38bdf8);
+}
+
+.unitTag {
+  font-size: 0.65rem;
+  color: var(--text-muted, #7c8594);
+}
+
+.timeColon {
+  font-size: 1rem;
+  color: var(--text-muted, #7c8594);
+  margin: 0 0.08rem;
+}
+
+@media (max-width: 768px) {
+  .card {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle, rgba(243, 245, 248, 0.11));
+    background-color: transparent;
+    padding: 0.75rem;
+  }
+}
