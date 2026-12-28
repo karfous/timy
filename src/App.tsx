@@ -65,6 +65,10 @@ export const App: React.FC = () => {
   }, [settings.soundMuted]);
 
   useEffect(() => {
+    return soundEngine.initLifecycleListeners();
+  }, []);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-handedness', settings.handedness);
   document.documentElement.setAttribute(
     'data-switch-menu-side',
@@ -135,6 +139,7 @@ const handleSelectMenuScreen = useCallback(
 
 const handleChooseTimer = useCallback(
   (id: string) => {
+    soundEngine.unlock();
     setActiveTimerId(id);
     navigateToScreen('workout');
   },

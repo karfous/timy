@@ -50,18 +50,39 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
     hasRecordedCompletionRef.current = false;
   }, [timer]);
 
-  // Keep Screen Wake Lock active while running
+  // Keep Screen Wake Lock active while running and re-acquire on visibility return
   useEffect(() => {
     let wakeLock: WakeLockSentinel | null = null;
-    if (isRunning && 'wakeLock' in navigator) {
+    let cancelled = false;
+
+    const requestWakeLock = () => {
+      if (cancelled || !isRunning || !('wakeLock' in navigator)) return;
       navigator.wakeLock
         .request('screen')
         .then((sentinel) => {
+          if (cancelled) {
+            sentinel.release().catch(() => {});
+            return;
+          }
           wakeLock = sentinel;
         })
         .catch(() => {});
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && isRunning) {
+        requestWakeLock();
+      }
+    };
+
+    if (isRunning) {
+      requestWakeLock();
+      document.addEventListener('visibilitychange', handleVisibilityChange);
     }
+
     return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (wakeLock) {
         wakeLock.release().catch(() => {});
       }
@@ -165,8 +186,14 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
       accumulatedSecRef.current = 0;
       lastResumeTimestampRef.current = performance.now();
       lastBeepKeyRef.current = '';
-      lastAnnouncedPhaseRef.current = -1;
       hasRecordedCompletionRef.current = false;
+      const firstPhase = phases[0];
+      if (firstPhase) {
+        lastAnnouncedPhaseRef.current = firstPhase.index;
+        soundEngine.playRoundStartBeep(firstPhase.type);
+      } else {
+        lastAnnouncedPhaseRef.current = -1;
+      }
       setElapsedSec(0);
       setIsRunning(true);
       return;
@@ -182,10 +209,22 @@ export const ActiveTimerRunner: React.FC<ActiveTimerRunnerProps> = ({
       setElapsedSec(accumulatedSecRef.current);
       setIsRunning(false);
     } else {
+      // Trigger the initial phase start beep synchronously inside the user gesture
+      // so Safari / iOS standalone PWAs never drop the first cue.
+      if (lastAnnouncedPhaseRef.current === -1) {
+        lastAnnouncedPhaseRef.current = snapshot.currentPhaseIndex;
+        soundEngine.playRoundStartBeep(snapshot.currentPhase.type);
+      }
       lastResumeTimestampRef.current = performance.now();
       setIsRunning(true);
     }
-  }, [isRunning, snapshot.isComplete]);
+  }, [
+    isRunning,
+    phases,
+    snapshot.currentPhase.type,
+    snapshot.currentPhaseIndex,
+    snapshot.isComplete,
+  ]);
 
   const getPhaseColor = (type: PhaseType, isWarn: boolean): string => {
     if (isWarn) return 'var(--accent-warn)';
