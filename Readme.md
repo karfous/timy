@@ -1,39 +1,22 @@
-# TIMY — Minimalistic Workout Timer PWA
+# TIMY
 
-A clean, thin, modern, dark-mode-first **Workout & Interval Timer** built with **React + TypeScript + Vite**, designed to work completely offline as a **Progressive Web App (PWA)** and deploy seamlessly to **GitHub Pages**.
+A minimalistic, distraction-free workout and interval timer designed to stay out of your way while you train.
 
-## Features
+**Open the app:** https://karfous.github.io/timy/
 
-- **Minimalist Dark UI & Custom Palette Editor**:
-  - Default dark theme (`Obsidian Dark`) plus built-in themes and a live **Color Palette Editor** saved to `localStorage`.
-- **Two Concentric Circular Time Dials + Direct Numeric Input**:
-  - Drag the **outer ring** for **Minutes (`0–60`)** and the **inner ring** for **Seconds (`0–59`)**, or type numbers directly in the center (`MM:SS` or total seconds).
-- **Simple & Workout Interval Timers (Laps & Rounds)**:
-  - Define **Simple Countdown Timers** or **Workout Interval Timers** with configurable **Laps**, **Rounds per Lap**, **Working Time**, **Short Break** (between rounds), **Long Break** (between laps), and optional **Prepare Countdown**.
-- **Tags & Tag Filtering**:
-  - Assign multiple string tags (`tags: string[]`) to any timer and filter saved timers by clicking one or more tags in the sidebar or on timer cards.
-- **5-Second Countdown Beeps in Every Round**:
-  - Synthesized Web Audio API beeps play during the final **5 seconds (`5, 4, 3, 2, 1`)** of every round/phase before transitioning, plus distinct start/break/completion chimes.
-- **`localStorage` Persistence**:
-  - Automatically saves your custom color palettes, timer definitions, active timer selection, and workout run history/statistics across page refreshes.
-- **Export & Import JSON + Extensible Default Timers**:
-  - Export your timer definitions to a `.json` file (or clipboard) and import timer definitions anytime.
-  - Default timers live in `src/defaultTimers/*.json` — drop a new `.json` file into `src/defaultTimers/` and it will automatically be registered as a default timer in the app.
-- **Offline PWA & GitHub Pages Ready**:
-  - Configured with `vite-plugin-pwa` (Service Worker precaching + Web App Manifest) and relative asset paths (`base: './'`) plus `.github/workflows/deploy.yml`.
+## Highlights
 
-## Scripts
+- **Simple & Interval Timers** — Run quick countdowns or build multi-round workouts with work phases, breaks, and laps.
+- **Ready-to-Use Presets** — Get started right away with built-in workouts, or create and organize your own with tags.
+- **Clear Audio Cues** — Subtle countdown beeps and phase chimes let you focus on your workout instead of the screen.
+- **Workout History** — Keep track of your completed sessions and training stats over time.
+- **Custom Themes** — Dark-mode-first design with built-in themes and a palette editor to match your style.
+- **Offline & Private** — Works completely offline with no account required; your timers and data stay on your device, with JSON export and import whenever you need a backup.
 
-```bash
-# Start local development server
-npm run dev
+## Install on Your Device
 
-# Run unit tests
-npm test
+TIMY works in any modern browser and can be installed like a native app for offline use:
 
-# Build production offline PWA bundle into dist/
-npm run build
-
-# Preview production build locally
-npm run preview
-```
+- **iOS (Safari):** Open the link, tap **Share**, and select **Add to Home Screen**.
+- **Android (Chrome):** Open the link, tap the menu, and select **Install app** or **Add to Home screen**.
+- **Desktop (Chrome / Edge):** Click the install icon in the address bar.
